@@ -52,7 +52,7 @@ public class MainActivity extends Activity {
     private EditText etDavUser, etDavPass, etDavKeep, etDavDir;
     private TextView btnBackup, btnRestore;
     private Switch swVol;
-    private CheckBox cbVolHoriz, cbVolLock, cbVolFollow, cbVolUnderCmt, cbVolVal, cbVolBig, cbVolOne;
+    private CheckBox cbVolHoriz, cbVolLock, cbVolFixedVolume, cbVolFollow, cbVolUnderCmt, cbVolVal, cbVolBig, cbVolOne;
     private LinearLayout segVolPos;
     private VolSizeField volWF, volLF;
     /** 首页顶部标签行里的 13 个标签（来自 TextRec 追踪，40.7.0）；勾选 = 隐藏。 */
@@ -473,6 +473,11 @@ public class MainActivity extends Activity {
         cbVolLock.setTextSize(15);
         cbVolLock.setTextColor(cText);
         sVol.body.addView(cbVolLock);
+        cbVolFixedVolume = new CheckBox(this);
+        cbVolFixedVolume.setText("固定音量（非此浮窗调节时恢复到原音量）");
+        cbVolFixedVolume.setTextSize(15);
+        cbVolFixedVolume.setTextColor(cText);
+        sVol.body.addView(cbVolFixedVolume);
         cbVolFollow = new CheckBox(this);
         cbVolFollow.setText("跟随显示（有视频时长或直播开播时间时才显示，其它页面藏起来）");
         cbVolFollow.setTextSize(15);
@@ -904,6 +909,7 @@ public class MainActivity extends Activity {
         etVolStep.setText(String.valueOf(c.volStep));
         cbVolHoriz.setChecked(c.volHoriz);
         cbVolLock.setChecked(c.volLock);
+        cbVolFixedVolume.setChecked(c.volFixed);
         cbVolFollow.setChecked(c.volFollow);
         cbVolUnderCmt.setChecked(c.volUnderCmt);
         cbVolVal.setChecked(c.volShowVal);
@@ -985,6 +991,7 @@ public class MainActivity extends Activity {
         c.volOn = swVol.isChecked();
         c.volHoriz = cbVolHoriz.isChecked();
         c.volLock = cbVolLock.isChecked();
+        c.volFixed = cbVolFixedVolume.isChecked();
         c.volFollow = cbVolFollow.isChecked();
         c.volUnderCmt = cbVolUnderCmt.isChecked();
         c.volShowVal = cbVolVal.isChecked();

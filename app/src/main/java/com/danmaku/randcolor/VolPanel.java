@@ -518,6 +518,8 @@ final class VolPanel {
 
         void refresh() {
             int v = am.getStreamVolume(AudioManager.STREAM_MUSIC);
+            if (DanmakuHook.cfg.volFixed && fixedTarget < 0) fixedTarget = v;
+            if (!DanmakuHook.cfg.volFixed) fixedTarget = -1;
             curVol = v;
             show(v);
         }

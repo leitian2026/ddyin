@@ -100,6 +100,8 @@ public final class DanmakuConfig {
     public String liveFormat = LiveFormat.DEFAULT;
     /** 音量浮窗（见 VolPanel）：开关；大步长那一对 ＋／－ 按一下加减多少（1～100，默认 6；普通那一对固定 ±1）。 */
     public boolean volOn = false;
+    /** 固定媒体音量（默认关闭）：非模块音量按键 / 系统设置改动时恢复到当前锁定值。 */
+    public boolean volFixed = false;
     public int volStep = 6;
     /** 音量浮窗横放（默认竖放）：横放时从左到右 = 当前音量、大步长 ＋、＋1、－1、大步长 －。 */
     public boolean volHoriz = false;
@@ -145,6 +147,7 @@ public final class DanmakuConfig {
             p.setProperty("nameColor", String.valueOf(nameColor));
             p.setProperty("idleExitMin", String.valueOf(idleExitMin));
             p.setProperty("volOn", String.valueOf(volOn));
+            p.setProperty("volFixed", String.valueOf(volFixed));
             p.setProperty("volStep", String.valueOf(volStep));
             p.setProperty("volHoriz", String.valueOf(volHoriz));
             p.setProperty("volLock", String.valueOf(volLock));
@@ -351,6 +354,7 @@ public final class DanmakuConfig {
         c.timeX = parsePos(p.getProperty("timeX", "-1"));
         c.timeY = parsePos(p.getProperty("timeY", "-1"));
         c.volOn = Boolean.parseBoolean(p.getProperty("volOn", "false").trim());
+        c.volFixed = Boolean.parseBoolean(p.getProperty("volFixed", "false").trim());
         c.volStep = Math.max(1, Math.min(100, parseIntOr(p.getProperty("volStep", "6"), 6)));
         c.volHoriz = Boolean.parseBoolean(p.getProperty("volHoriz", "false").trim());
         c.volLock = Boolean.parseBoolean(p.getProperty("volLock", "true").trim());

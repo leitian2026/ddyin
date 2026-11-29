@@ -246,16 +246,27 @@ final class VolPanel {
     private static boolean rcvOn;
     /** 接收器在听期间的当前音乐音量（-1 = 还没读过）；接收器没登记时不可信，不要用。 */
     private static int curVol = -1;
+    /** 固定媒体音量的目标值；模块按钮调整时同步更新，外部变化时恢复到此值。 */
+    private static int fixedTarget = -1;
 
-    /** 只有一个接收器：N 个页面各注册一个会让每次音量变化唤醒 N 次、各查一次系统音量。 */
+    /** 只有一个接收器：音量变化时一次读取、广播显示，并在固定模式下纠正外部改动。 */
     private static final BroadcastReceiver RECEIVER = new BroadcastReceiver() {
         @Override
         public void onReceive(Context context, Intent intent) {
             try {
-                // 只认音乐流（别的流变了不用刷新）
                 if (intent.getIntExtra("android.media.EXTRA_VOLUME_STREAM_TYPE", -1) != AudioManager.STREAM_MUSIC) return;
-                int v = ((AudioManager) context.getSystemService(Context.AUDIO_SERVICE)).getStreamVolume(AudioManager.STREAM_MUSIC);
-                curVol = v; // 整个模块只查这一次
+                AudioManager am = (AudioManager) context.getSystemService(Context.AUDIO_SERVICE);
+                int v = am.getStreamVolume(AudioManager.STREAM_MUSIC);
+                if (DanmakuHook.cfg.volFixed) {
+                    if (fixedTarget < 0) fixedTarget = v;
+                    if (v != fixedTarget) {
+                        am.setStreamVolume(AudioManager.STREAM_MUSIC, fixedTarget, 0);
+                        v = fixedTarget;
+                    }
+                } else {
+                    fixedTarget = -1;
+                }
+                curVol = v;
                 for (int i = LIVE_BARS.size() - 1; i >= 0; i--) {
                     Bar b = LIVE_BARS.get(i).get();
                     if (b == null) LIVE_BARS.remove(i);
@@ -498,7 +509,10 @@ final class VolPanel {
         private void change(int delta) {
             int cur = am.getStreamVolume(AudioManager.STREAM_MUSIC);
             int next = Math.max(0, Math.min(max, cur + delta));
-            if (next != cur) am.setStreamVolume(AudioManager.STREAM_MUSIC, next, 0);
+            if (next != cur) {
+                if (DanmakuHook.cfg.volFixed) fixedTarget = next;
+                am.setStreamVolume(AudioManager.STREAM_MUSIC, next, 0);
+            }
             refresh();
         }
 

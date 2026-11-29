@@ -72,6 +72,17 @@ final class VolPanel {
     /** 每次回到前台：开着就确保这个窗口里有浮窗（有就只刷新位置和读数），关着就撤掉。主线程。 */
     static void onResume(Activity a) {
         if (a == null || a.isFinishing() || a.isDestroyed()) return;
+        // 后台期间可能错过音量广播；回到抖音时以已保存目标值校正当前音乐音量。
+        try {
+            if (DanmakuHook.cfg.volFixed && fixedTarget >= 0) {
+                AudioManager am = (AudioManager) a.getSystemService(Context.AUDIO_SERVICE);
+                if (am != null && am.getStreamVolume(AudioManager.STREAM_MUSIC) != fixedTarget)
+                    am.setStreamVolume(AudioManager.STREAM_MUSIC, fixedTarget, 0);
+            } else if (!DanmakuHook.cfg.volFixed) {
+                fixedTarget = -1;
+            }
+        } catch (Throwable ignored) {
+        }
         View top = a.getWindow().getDecorView();
         if (!(top instanceof FrameLayout)) return;
         FrameLayout decor = (FrameLayout) top;

@@ -74,12 +74,20 @@ final class VolPanel {
         if (a == null || a.isFinishing() || a.isDestroyed()) return;
         // 后台期间可能错过音量广播；回到抖音时以已保存目标值校正当前音乐音量。
         try {
-            if (DanmakuHook.cfg.volFixed && fixedTarget >= 0) {
+            if (DanmakuHook.cfg.volFixed) {
+                if (fixedTarget < 0) fixedTarget = loadFixedTarget(a);
                 AudioManager am = (AudioManager) a.getSystemService(Context.AUDIO_SERVICE);
-                if (am != null && am.getStreamVolume(AudioManager.STREAM_MUSIC) != fixedTarget)
-                    am.setStreamVolume(AudioManager.STREAM_MUSIC, fixedTarget, 0);
-            } else if (!DanmakuHook.cfg.volFixed) {
+                if (am != null) {
+                    if (fixedTarget < 0) {
+                        fixedTarget = am.getStreamVolume(AudioManager.STREAM_MUSIC);
+                        saveFixedTarget(a, fixedTarget);
+                    } else if (am.getStreamVolume(AudioManager.STREAM_MUSIC) != fixedTarget) {
+                        am.setStreamVolume(AudioManager.STREAM_MUSIC, fixedTarget, 0);
+                    }
+                }
+            } else {
                 fixedTarget = -1;
+                clearFixedTarget(a);
             }
         } catch (Throwable ignored) {
         }
@@ -257,8 +265,28 @@ final class VolPanel {
     private static boolean rcvOn;
     /** 接收器在听期间的当前音乐音量（-1 = 还没读过）；接收器没登记时不可信，不要用。 */
     private static int curVol = -1;
-    /** 固定媒体音量的目标值；模块按钮调整时同步更新，外部变化时恢复到此值。 */
+    /** 固定媒体音量的目标值；同时保存在抖音私有配置中，进程重启后仍可恢复。 */
     private static int fixedTarget = -1;
+    private static final String FIXED_PREFS = "dyin_volume_fixed";
+    private static final String FIXED_TARGET = "target";
+
+    private static int loadFixedTarget(Context context) {
+        if (context == null) return -1;
+        return context.getSharedPreferences(FIXED_PREFS, Context.MODE_PRIVATE)
+                .getInt(FIXED_TARGET, -1);
+    }
+
+    private static void saveFixedTarget(Context context, int target) {
+        if (context == null) return;
+        context.getSharedPreferences(FIXED_PREFS, Context.MODE_PRIVATE)
+                .edit().putInt(FIXED_TARGET, target).apply();
+    }
+
+    private static void clearFixedTarget(Context context) {
+        if (context == null) return;
+        context.getSharedPreferences(FIXED_PREFS, Context.MODE_PRIVATE)
+                .edit().remove(FIXED_TARGET).apply();
+    }
 
     /** 只有一个接收器：音量变化时一次读取、广播显示，并在固定模式下纠正外部改动。 */
     private static final BroadcastReceiver RECEIVER = new BroadcastReceiver() {
@@ -269,13 +297,18 @@ final class VolPanel {
                 AudioManager am = (AudioManager) context.getSystemService(Context.AUDIO_SERVICE);
                 int v = am.getStreamVolume(AudioManager.STREAM_MUSIC);
                 if (DanmakuHook.cfg.volFixed) {
-                    if (fixedTarget < 0) fixedTarget = v;
+                    if (fixedTarget < 0) fixedTarget = loadFixedTarget(context);
+                    if (fixedTarget < 0) {
+                        fixedTarget = v;
+                        saveFixedTarget(context, fixedTarget);
+                    }
                     if (v != fixedTarget) {
                         am.setStreamVolume(AudioManager.STREAM_MUSIC, fixedTarget, 0);
                         v = fixedTarget;
                     }
                 } else {
                     fixedTarget = -1;
+                    clearFixedTarget(context);
                 }
                 curVol = v;
                 for (int i = LIVE_BARS.size() - 1; i >= 0; i--) {
@@ -521,7 +554,10 @@ final class VolPanel {
             int cur = am.getStreamVolume(AudioManager.STREAM_MUSIC);
             int next = Math.max(0, Math.min(max, cur + delta));
             if (next != cur) {
-                if (DanmakuHook.cfg.volFixed) fixedTarget = next;
+                if (DanmakuHook.cfg.volFixed) {
+                    fixedTarget = next;
+                    saveFixedTarget(getContext(), fixedTarget);
+                }
                 am.setStreamVolume(AudioManager.STREAM_MUSIC, next, 0);
             }
             refresh();
@@ -529,8 +565,16 @@ final class VolPanel {
 
         void refresh() {
             int v = am.getStreamVolume(AudioManager.STREAM_MUSIC);
-            if (DanmakuHook.cfg.volFixed && fixedTarget < 0) fixedTarget = v;
-            if (!DanmakuHook.cfg.volFixed) fixedTarget = -1;
+            if (DanmakuHook.cfg.volFixed) {
+                if (fixedTarget < 0) fixedTarget = loadFixedTarget(getContext());
+                if (fixedTarget < 0) {
+                    fixedTarget = v;
+                    saveFixedTarget(getContext(), fixedTarget);
+                }
+            } else {
+                fixedTarget = -1;
+                clearFixedTarget(getContext());
+            }
             curVol = v;
             show(v);
         }

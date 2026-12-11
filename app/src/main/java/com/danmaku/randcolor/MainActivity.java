@@ -73,6 +73,7 @@ public class MainActivity extends Activity {
     private ColorField liveColorF;
     private int liveX = 3, liveY = 10;
     private PctField bgF, liftF, shF;
+    private Switch swLineBg;
     private HalfDpField shRF, shDyF;
     private PctField tabRowF, tabItemF, tabShF;
     private ColorField tabRowColorF, tabItemColorF, tabTextColorF, tabTextSelColorF;
@@ -223,13 +224,14 @@ public class MainActivity extends Activity {
         place(sBar);
 
         bgF = new PctField(100);
+        swLineBg = new Switch(this);
         liftF = new PctField(30);
         shF = new PctField(65);
         shRF = new HalfDpField(1, 10, 4);
         shDyF = new HalfDpField(0, 10, 2);
         bgColorF = new ColorField("默认（近黑）", "选择底色");
-        Section sBg = new Section("文字底条", false, null, () -> (bgF.v == 0 ? "已关闭" : "不透明度 " + bgF.v + "%") + " · 字最低亮度 " + liftF.v + "%");
-        sBg.body.addView(note("给视频文案、视频时长、发布日期地点、弹幕、直播间数据的每一行字加一条半透明底（颜色在下面的「底色」里选，默认近黑），底比字大一个字号（四周各多 1 sp）。0% = 不加。文案的底在文案控件边界处可能被裁掉一点。"));
+        Section sBg = new Section("文字底条", false, swLineBg, () -> !swLineBg.isChecked() ? "已关闭" : (bgF.v == 0 ? "不透明度 0%" : "不透明度 " + bgF.v + "%") + " · 字最低亮度 " + liftF.v + "%");
+        sBg.body.addView(note("总开关控制视频文案、作者名、视频时长、发布日期地点、弹幕和直播间数据后面的底条；关闭后只取消底条，不影响文字本身、文字颜色和字的投影。开启时可继续调不透明度与底色。"));
         sBg.body.addView(settingRow("不透明度", bgF.build()));
         sBg.body.addView(rowLine());
         sBg.body.addView(settingRow("字的投影不透明度", shF.build()));
@@ -941,6 +943,7 @@ public class MainActivity extends Activity {
         liveX = c.liveX;
         liveY = c.liveY;
         updateLivePos();
+        swLineBg.setChecked(c.lineBgEnabled);
         bgF.set(c.lineBg);
         shF.set(c.lineShadow);
         tabRowF.set(c.tabRowBg);
@@ -1020,6 +1023,7 @@ public class MainActivity extends Activity {
         c.liveFormat = lft.trim().isEmpty() ? LiveFormat.DEFAULT : lft;
         c.liveSize = liveSizeF.v;
         c.liveColor = liveColorF.color;
+        c.lineBgEnabled = swLineBg.isChecked();
         c.lineBg = bgF.v;
         c.lineShadow = shF.v;
         c.tabRowBg = tabRowF.v;

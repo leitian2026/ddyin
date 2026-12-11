@@ -16,7 +16,7 @@ import android.view.View;
 import android.widget.TextView;
 
 /**
- * 文字液态玻璃底（1.25.0 起是灰色底，1.42.9 起改成液态玻璃）：视频文案、视频时长、发布日期地点（1.29.0 起还有弹幕、直播间开播时间），每一行字后面画一条半透明的玻璃底（类名里的「灰色」是旧叫法），透明度 lineBg（0～100%）在设置页调，0 = 不画。
+ * 文字液态玻璃底（1.25.0 起是灰色底，1.42.9 起改成液态玻璃）：视频文案、作者名、视频时长、发布日期地点、弹幕和直播间开播时间，每一行字后面画一条半透明的玻璃底。总开关 lineBgEnabled 关闭时不画底；开启时透明度 lineBg（0～100%）在设置页调，0 = 不画。
  * 玻璃的画法（都是 Canvas 画的，没有真正的背景模糊）：半透明的底色（用户选的底色，默认偏白的中浅灰）→ 整块一层竖向的白色高光渐变（上亮、中间透、底部再微亮）→ 整块一层淡白的磨砂；沿边缘一圈由外向内渐淡的内发光（模拟边缘折射光）；左上偏青、右下偏暖的色散细边；再叠一道很淡的顶部高光（都是把底的形状错开一点再用 clip 抠出来的月牙形，两端自然变细）。外面那圈柔边照旧。高光 / 亮边的强度都跟 lineBg 走，lineBg = 0 什么都不画。
  * 底 = 这一行的文字框向四周各放大 1sp（宽、高都比字大一个字号档），左右两端再各加长 13px（1.42.5 加 2px，1.42.6 起 8px，1.42.7 起 10px，1.42.8 起 13px），两端是半圆（圆角半径 = 底高的一半）；多行时每行一粒独立的胶囊（1.42.12 起不再合成并集；1.42.13 起行与行之间留 0.5sp 的缝，不再重叠）；玻璃画一次缓存成位图，见 drawPill。
  *
@@ -134,7 +134,7 @@ final class LineBg {
 
     /** 在 cv 上给 t 的每一行文字画底（每一行一粒胶囊玻璃，行与行之间留 0.5sp 的缝）。t 还没排好版（没有 Layout）或 pct <= 0 就什么都不画。 */
     static void drawBars(Canvas cv, TextView t, int pct) {
-        if (pct <= 0 || cv == null) return;
+        if (!DanmakuHook.cfg.lineBgEnabled || pct <= 0 || cv == null) return;
         Layout l = t.getLayout();
         if (l == null) return;
         int n = l.getLineCount();
@@ -155,7 +155,7 @@ final class LineBg {
 
     /** 在 cv 上给一个文字框（左上右下，canvas 像素，不含底多出的边）画底，形状和 {@link #drawBars} 一样。弹幕用。 */
     static void drawBox(Canvas cv, float l, float t, float r, float b, float sd, int pct) {
-        if (pct <= 0 || cv == null || r <= l || b <= t) return;
+        if (!DanmakuHook.cfg.lineBgEnabled || pct <= 0 || cv == null || r <= l || b <= t) return;
         float pad = BAR_SP * sd;
         drawPill(cv, l - pad - END_PX, t - pad, r + pad + END_PX, b + pad, sd, pct);
     }

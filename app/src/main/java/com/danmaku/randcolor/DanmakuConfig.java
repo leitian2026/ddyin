@@ -50,6 +50,8 @@ public final class DanmakuConfig {
     public int liveX = 3, liveY = 10;
     /** 位置调节模式：设置页点「去抖音里调整」时置 true；进直播间后抖音里出现位置浮窗，点「完成 / 取消」时由抖音里的浮窗改回 false 并写回文件。设置页自己存的配置里永远是 false。 */
     public boolean liveAdjust = false;
+    /** 文字底条总开关（默认开，升级后保持原样）；关闭只停止文字底条绘制，不影响文字、颜色和字的投影。见 LineBg。 */
+    public boolean lineBgEnabled = true;
     /** 视频文案 / 视频时长 / 发布日期地点每一行字后面的灰色底的不透明度（0～100，%）；0 = 不画。见 LineBg。 */
     public int lineBg = 100;
     /** 文字底条上面的字的投影不透明度（0～100，%，黑色）；0 = 不加投影。65% ≈ 音量块字投影的 0xAA。见 LineBg.shadow。 */
@@ -166,6 +168,7 @@ public final class DanmakuConfig {
             p.setProperty("liveX", String.valueOf(liveX));
             p.setProperty("liveY", String.valueOf(liveY));
             p.setProperty("liveAdjust", String.valueOf(liveAdjust));
+            p.setProperty("lineBgEnabled", String.valueOf(lineBgEnabled));
             p.setProperty("lineBg", String.valueOf(lineBg));
             p.setProperty("lineShadow", String.valueOf(lineShadow));
             p.setProperty("lineShadowR", String.valueOf(lineShadowR));
@@ -320,6 +323,7 @@ public final class DanmakuConfig {
         c.liveColor = parseColor(p.getProperty("liveColor", "0"));
         c.liveX = parsePct(p.getProperty("liveX", "3"), 3);
         c.liveY = parsePct(p.getProperty("liveY", "10"), 10);
+        c.lineBgEnabled = Boolean.parseBoolean(p.getProperty("lineBgEnabled", "true").trim());
         c.lineBg = parsePct(p.getProperty("lineBg", "100"), 100);
         c.lineShadow = parsePct(p.getProperty("lineShadow", "65"), 65);
         c.lineShadowR = Math.max(1, Math.min(10, parseIntOr(p.getProperty("lineShadowR", "4"), 4)));

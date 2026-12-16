@@ -155,13 +155,14 @@ public class ParserActivity extends Activity {
             return;
         }
 
+        final String finalRequestUrl = requestUrl;
         parseButton.setEnabled(false);
         status.setText("正在请求解析接口…");
         result.setText("");
         executor.execute(() -> {
             HttpURLConnection connection = null;
             try {
-                connection = (HttpURLConnection) new URL(requestUrl).openConnection();
+                connection = (HttpURLConnection) new URL(finalRequestUrl).openConnection();
                 connection.setRequestMethod("GET");
                 connection.setConnectTimeout(15000);
                 connection.setReadTimeout(30000);

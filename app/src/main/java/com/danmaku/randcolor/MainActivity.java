@@ -120,6 +120,15 @@ public class MainActivity extends Activity {
         title.setPadding(dp(4), 0, 0, dp(2));
         root.addView(title);
 
+        // 独立的第三方链接解析页；不读写抖音钩子配置。
+        TextView parserEntry = pillButton("抖音链接解析", true);
+        parserEntry.setTextSize(15);
+        LinearLayout.LayoutParams parserEntryLp = new LinearLayout.LayoutParams(-1, dp(48));
+        parserEntryLp.topMargin = dp(12);
+        parserEntryLp.bottomMargin = dp(8);
+        root.addView(parserEntry, parserEntryLp);
+        parserEntry.setOnClickListener(v -> startActivity(new Intent(this, ParserActivity.class)));
+
         // ================= 弹幕与点赞
         beginGroup(root, "弹幕与点赞");
 

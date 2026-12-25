@@ -265,7 +265,7 @@ final class VolPanel {
     private static boolean rcvOn;
     /** 接收器在听期间的当前音乐音量（-1 = 还没读过）；接收器没登记时不可信，不要用。 */
     private static int curVol = -1;
-    /** 固定媒体音量的目标值；同时保存在抖音私有配置中，进程重启后仍可恢复。 */
+    /** 固定媒体音量的目标值；同步落盘，避免进程被系统杀死时丢失最新目标。 */
     private static int fixedTarget = -1;
     private static final String FIXED_PREFS = "dyin_volume_fixed";
     private static final String FIXED_TARGET = "target";
@@ -279,13 +279,13 @@ final class VolPanel {
     private static void saveFixedTarget(Context context, int target) {
         if (context == null) return;
         context.getSharedPreferences(FIXED_PREFS, Context.MODE_PRIVATE)
-                .edit().putInt(FIXED_TARGET, target).apply();
+                .edit().putInt(FIXED_TARGET, target).commit();
     }
 
     private static void clearFixedTarget(Context context) {
         if (context == null) return;
         context.getSharedPreferences(FIXED_PREFS, Context.MODE_PRIVATE)
-                .edit().remove(FIXED_TARGET).apply();
+                .edit().remove(FIXED_TARGET).commit();
     }
 
     /** 只有一个接收器：音量变化时一次读取、广播显示，并在固定模式下纠正外部改动。 */
